@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>المنصة التعليمية للبرمجة</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- شاشة تسجيل الدخول وإنشاء الحساب -->
+  <main id="auth-screen" class="auth-wrapper">
+    <section class="auth-card" aria-label="تسجيل الدخول">
+      <h1 class="auth-title">المنصة التعليمية للبرمجة</h1>
+      <p class="auth-subtitle">سجّل دخولك أو أنشئ حساباً للوصول إلى الأقسام والمحتوى</p>
+
+      <div class="role-selector" role="group" aria-label="نوع الحساب">
+        <button type="button" class="role-btn active" data-role="student">طالب</button>
+        <button type="button" class="role-btn" data-role="founder">مؤسس / مسؤول</button>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" data-mode="login">تسجيل الدخول</button>
+        <button type="button" class="auth-tab" data-mode="signup">إنشاء حساب</button>
+      </div>
+
+      <div id="founder-quota-box" class="founder-quota hidden"></div>
+      <div id="auth-alert" class="alert hidden"></div>
+
+      <form id="auth-form" novalidate>
+        <div class="form-group">
+          <label for="auth-email">البريد الإلكتروني</label>
+          <input type="email" id="auth-email" placeholder="example@mail.com" required autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label for="auth-password">كلمة المرور</label>
+          <input type="password" id="auth-password" placeholder="6 أحرف على الأقل" required autocomplete="current-password" />
+        </div>
+        <button type="submit" id="auth-submit-btn" class="btn-primary">دخول</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- واجهة المنصة بعد تسجيل الدخول -->
+  <div id="app-screen" class="hidden">
+    <header class="topbar">
+      <div class="topbar-title">المنصة التعليمية للبرمجة</div>
+      <div class="topbar-user">
+        <span id="user-role-badge" class="user-badge"></span>
+        <span id="user-email-display" class="user-email"></span>
+        <button type="button" id="logout-btn" class="btn-secondary">تسجيل الخروج</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="sections-bar">
+        <nav id="section-tabs" class="section-tabs" aria-label="الأقسام التعليمية"></nav>
+        <button type="button" id="open-add-section-btn" class="btn-secondary hidden">+ إضافة قسم جديد</button>
+      </div>
+
+      <section class="section-header">
+        <div>
+          <h2 id="active-section-title"></h2>
+          <p id="active-section-desc"></p>
+        </div>
+        <div id="admin-section-actions" class="admin-actions hidden">
+          <button type="button" id="open-add-content-btn" class="btn-primary">+ إضافة محتوى للقسم</button>
+        </div>
+      </section>
+
+      <div id="content-filters" class="content-filters">
+        <button type="button" class="filter-btn active" data-filter="all">الكل</button>
+        <button type="button" class="filter-btn" data-filter="explanation">الشرح والأكواد</button>
+        <button type="button" class="filter-btn" data-filter="youtube">روابط يوتيوب</button>
+        <button type="button" class="filter-btn" data-filter="video">فيديوهات</button>
+        <button type="button" class="filter-btn" data-filter="book">كتب</button>
+        <button type="button" class="filter-btn" data-filter="image">صور</button>
+      </div>
+
+      <div id="content-list" class="content-list"></div>
+    </main>
+  </div>
+
+  <!-- نافذة إضافة محتوى (للمؤسس فقط) -->
+  <div id="content-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="content-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="content-modal-title">إضافة محتوى جديد</h3>
+        <button type="button" id="close-content-modal" class="modal-close" aria-label="إغلاق">&times;</button>
+      </div>
+      <div id="content-modal-alert" class="alert alert-error hidden"></div>
+      <form id="add-content-form">
+        <div class="form-group">
+          <label for="content-type">نوع المحتوى</label>
+          <select id="content-type">
+            <option value="explanation">شرح نصي / كود</option>
+            <option value="youtube">رابط يوتيوب</option>
+            <option value="video">فيديو (رابط أو ملف)</option>
+            <option value="book">كتاب (رابط أو ملف)</option>
+            <option value="image">صورة (رابط أو ملف)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="content-title">العنوان</label>
+          <input type="text" id="content-title" placeholder="مثال: شرح المتغيرات في بايثون" required />
+        </div>
+        <div class="form-group" id="group-body">
+          <label for="content-body">الشرح أو الوصف</label>
+          <textarea id="content-body" placeholder="اكتب الشرح أو ملاحظات حول المحتوى..."></textarea>
+        </div>
+        <div class="form-group" id="group-code">
+          <label for="content-code">كود برمجي (اختياري)</label>
+          <textarea id="content-code" dir="ltr" placeholder="print('Hello World')"></textarea>
+        </div>
+        <div class="form-group hidden" id="group-url">
+          <label for="content-url" id="content-url-label">الرابط</label>
+          <input type="url" id="content-url" dir="ltr" placeholder="https://..." />
+        </div>
+        <div class="form-group hidden" id="group-file">
+          <label for="content-file" id="content-file-label">أو اختر ملفاً من جهازك</label>
+          <input type="file" id="content-file" />
+          <p class="hint">يُعرض الملف مباشرة داخل المتصفح.</p>
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="cancel-content-modal" class="btn-secondary">إلغاء</button>
+          <button type="submit" class="btn-primary">حفظ وإضافة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة إضافة قسم جديد (للمؤسس فقط) -->
+  <div id="section-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="section-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="section-modal-title">إضافة قسم تعليمي جديد</h3>
+        <button type="button" id="close-section-modal" class="modal-close" aria-label="إغلاق">&times;</button>
+      </div>
+      <div id="section-modal-alert" class="alert alert-error hidden"></div>
+      <form id="add-section-form">
+        <div class="form-group">
+          <label for="new-section-name">اسم القسم</label>
+          <input type="text" id="new-section-name" placeholder="مثال: JavaScript" required />
+        </div>
+        <div class="form-group">
+          <label for="new-section-desc">وصف مختصر</label>
+          <input type="text" id="new-section-desc" placeholder="مثال: أساسيات البرمجة التفاعلية للويب" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="cancel-section-modal" class="btn-secondary">إلغاء</button>
+          <button type="submit" class="btn-primary">إنشاء القسم</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
